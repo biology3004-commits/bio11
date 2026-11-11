@@ -18,6 +18,7 @@
 -->
 <html lang="ar" dir="rtl">
 <head>
+<script>function _g11Count(n, one, two, few, many) { n = +n || 0; const r = n % 100; if (n === 1) return one + ' واحد'; if (n === 2) return two; if (r >= 3 && r <= 10) return n + ' ' + few; if (r >= 11) return n + ' ' + many; return n + ' ' + one; } // G11: تمييز العدد</script>
 <script src="data/g11_data.js"></script>
 <script src="data/g11_questions.js"></script>
 <script src="data/g11_unit2.js"></script>
@@ -3516,7 +3517,7 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
       });
     })();
     </script>
-    <span id="appVersionTag" dir="ltr" title="تاريخ الإصدار · رقم النشر (يطابق CACHE_VERSION في sw.js)" style="background:#eceff1;color:#37474f;padding:3px 9px;border-radius:6px;font-size:0.68rem;font-weight:600;">v2026.11.05 · 20</span>
+    <span id="appVersionTag" dir="ltr" title="تاريخ الإصدار · رقم النشر (يطابق CACHE_VERSION في sw.js)" style="background:#eceff1;color:#37474f;padding:3px 9px;border-radius:6px;font-size:0.68rem;font-weight:600;">v2026.11.11 · 21</span>
     <span id="streakBadge" title="" style="display:none;background:linear-gradient(135deg,#d84315,#f4511e);color:white;padding:3px 9px;border-radius:6px;font-size:0.7rem;font-weight:700;align-items:center;gap:5px;cursor:pointer;box-shadow:0 2px 6px rgba(216,67,21,0.3);" onclick="document.querySelector('.nav-tab[data-tab=&quot;assistant&quot;]').click(); setTimeout(() => kbAskChip('تحدِّي اليوم'), 200);">
       <span style="font-size:0.85rem;line-height:1;">🔥</span>
       <span class="streak-value">0</span>
@@ -3775,7 +3776,7 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
       <div style="flex:1;line-height:1.6;">
         <div style="font-size:0.72rem;opacity:0.9;font-weight:500;letter-spacing:0.5px;margin-bottom:2px;">✦ بنك أسئلة شامل ومُصنَّف</div>
         <div style="font-size:0.95rem;font-weight:700;">
-          <span id="g11QCountBadge" style="background:#ffd54f;color:#1b5e20;padding:2px 12px;border-radius:8px;font-weight:800;font-size:1.05rem;box-shadow:0 2px 6px rgba(0,0,0,0.15);">…</span> سؤالاً من كتاب الطالب ودليل المعلِّم، كلُّ سؤال مربوط بهدفه التعليمي</div>
+          <span id="g11QCountBadge" style="background:#ffd54f;color:#1b5e20;padding:2px 12px;border-radius:8px;font-weight:800;font-size:1.05rem;box-shadow:0 2px 6px rgba(0,0,0,0.15);">…</span> سؤالاً: أسئلة كتاب الطالب، وأسئلة الامتحانات الوزاريَّة السابقة، واختيار من متعدِّد من إعداد المنصَّة — كلُّ سؤال مربوط بهدفه التعليمي</div>
       </div>
     </div>
     <div class="card-header">
@@ -4007,8 +4008,16 @@ function mmRenderMindMap(lessonId) {
           </div>
           <ul style="list-style:none;padding:0;margin:0;">
             ${items.map(it => {
-              const text = (typeof it === 'string') ? it : (it.text || '');
-              return `<li style="background:#f5f7fa;padding:8px 12px;margin-bottom:6px;border-radius:8px;border-right:3px solid ${bg};font-size:0.85rem;color:#37474f;line-height:1.5;">${text}</li>`;
+              let text = (typeof it === 'string') ? it : (it.text || '');
+              const link = (typeof it === 'object' && it) ? it.link : null;
+              // الهدف يُعرض بنصِّه الحرفي من المنهج لا برقمه فقط
+              if (link && link.type === 'objective') {
+                const obj = (curriculumData.units || []).flatMap(u => u.lessons || []).flatMap(l => l.objectives || []).find(o => o.num === link.value);
+                if (obj) text = `<b>الهدف ${link.value}:</b> ${obj.text}`;
+              }
+              const onclick = link ? `onclick="mindMapNodeClick('${link.type}', ${JSON.stringify(link.value).replace(/"/g, '&quot;')})"` : '';
+              const badge = link ? `<span style="font-size:0.65rem;background:${bg};color:white;padding:1px 5px;border-radius:6px;margin-left:5px;">${link.type === 'term' ? '📚' : link.type === 'lesson' ? '📖' : link.type === 'lab' ? '🧪' : '🎯'}</span>` : '';
+              return `<li ${onclick} style="background:#f5f7fa;padding:8px 12px;margin-bottom:6px;border-radius:8px;border-right:3px solid ${bg};font-size:0.85rem;color:#37474f;line-height:1.5;${link ? 'cursor:pointer;' : ''}">${badge}${text}</li>`;
             }).join('')}
           </ul>
         </div>
@@ -4922,7 +4931,7 @@ function dioRenderGrid() {
     <div class="dio-card" id="dioCard-${d.id}" tabindex="0" role="button" onclick="dioOpen('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dioOpen('${d.id}')}">
       <img src="diorama/thumbs/${d.id}.jpg" alt="${d.title}" loading="lazy">
       <div class="b"><h3>🧊 ${d.title}</h3><p>${d.desc}</p>
-        <div class="m"><span>${d.steps} خطوات</span><span>الدرس ${d.lessons.join(' و ')}</span><span>كتاب الطالب ص ${d.pages}</span></div></div>
+        <div class="m"><span>${d.steps} ${d.steps >= 3 && d.steps <= 10 ? 'خطوات' : 'خطوة'}</span><span>الدرس ${d.lessons.join(' و ')}</span><span>كتاب الطالب ص ${d.pages}</span></div></div>
     </div>`).join('');
 }
 function dioOpen(id) {
@@ -5176,8 +5185,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <button id="btnGenExam" onclick="generateMockExam()" style="background:linear-gradient(135deg,#6a1b9a,#ab47bc);color:white;border:none;padding:14px 28px;border-radius:10px;cursor:pointer;font-family:'Tajawal';font-weight:800;font-size:1rem;box-shadow:0 4px 12px rgba(106,27,154,0.35);transition:transform 0.15s;">🎲 توليد امتحان تجريبي</button>
         <button id="btnPrintExam" onclick="window.print()" style="background:#fff;color:#6a1b9a;border:2px solid #6a1b9a;padding:14px 22px;border-radius:10px;cursor:pointer;font-family:'Tajawal';font-weight:700;font-size:0.95rem;display:none;">🖨 طباعة الورقة</button>
         <button id="btnRevealAns" onclick="toggleExamAnswers()" style="background:#fff;color:#1565c0;border:2px solid #1565c0;padding:14px 22px;border-radius:10px;cursor:pointer;font-family:'Tajawal';font-weight:700;font-size:0.95rem;display:none;">🔑 إظهار/إخفاء الإجابات</button>
-        <button id="btnTimerStart" onclick="startExamTimer()" style="background:#fff;color:#d84315;border:2px solid #d84315;padding:14px 22px;border-radius:10px;cursor:pointer;font-family:'Tajawal';font-weight:700;font-size:0.95rem;display:none;">⏱ بدء المؤقِّت (٣ ساعات)</button>
-        <div id="examTimerDisplay" style="display:none;background:#d84315;color:white;padding:14px 22px;border-radius:10px;font-family:'Tajawal';font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums;letter-spacing:1px;">⏱ ٠٣:٠٠:٠٠</div>
+        <button id="btnTimerStart" onclick="startExamTimer()" style="background:#fff;color:#d84315;border:2px solid #d84315;padding:14px 22px;border-radius:10px;cursor:pointer;font-family:'Tajawal';font-weight:700;font-size:0.95rem;display:none;">⏱ بدء المؤقِّت (ساعتان ونصف)</button>
+        <div id="examTimerDisplay" style="display:none;background:#d84315;color:white;padding:14px 22px;border-radius:10px;font-family:'Tajawal';font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums;letter-spacing:1px;">⏱ ٠٢:٣٠:٠٠</div>
       </div>
       <div style="margin-top:10px;font-size:0.78rem;color:#666;line-height:1.5;">
         ⚠️ <strong>ملاحظة:</strong> التوليد تقريبي يستفيد من تصنيف Bloom للأسئلة في المنصَّة (تذكُّر/فهم → منخفض، تطبيق → متوسط، تحليل/تقييم → مرتفع). الاستفادة الفُضلى تتطلَّب توقيت الإجابة، ثمَّ كشف نموذج الإجابة.
@@ -5707,6 +5716,8 @@ function _calParse(s) { const [y,m,d] = s.split('-').map(Number); return new Dat
 function _calFmt(s) { const d = _calParse(s); return `${_calAr(d.getDate())} ${_AR_MONTHS[d.getMonth()]} ${_calAr(d.getFullYear())}`; }
 function _calToday() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
 function _calDaysUntil(s) { return Math.round((_calParse(s) - _calToday()) / 86400000); }
+// «بعد يوم واحد / يومين / ٣ أيام / ١١ يوماً» — تمييز العدد بحسب قواعده
+function _calDaysPhrase(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n >= 3 && n <= 10) ? `${_calAr(n)} أيام` : `${_calAr(n)} يوماً`; }
 
 // حالة أيِّ فترة بالنسبة لليوم: قبل / أثناء / بعد
 function _calStatus(it) {
@@ -5733,14 +5744,14 @@ function renderExamCountdown(sem) {
     const d = _calDaysUntil(p.from);
     bg = 'linear-gradient(135deg,#C8102E,#e53935)';
     icon = '⏳';
-    head = `بقي ${_calAr(d)} ${d === 1 ? 'يوم' : d === 2 ? 'يومان' : d <= 10 ? 'أيَّام' : 'يوماً'} على بدء الامتحانات`;
+    head = `بقي ${d === 1 ? 'يوم واحد' : d === 2 ? 'يومان' : _calDaysPhrase(d)} على بدء الامتحانات`;
     sub = `تبدأ ${_calFmt(p.from)} وتنتهي ${_calFmt(p.to)}`;
   } else if (st === 'during') {
     const d = _calDaysUntil(p.to);
     bg = 'linear-gradient(135deg,#e65100,#fb8c00)';
     icon = '🔴';
     head = 'فترة الامتحانات جارية الآن';
-    sub = `تنتهي ${_calFmt(p.to)} — بقي ${_calAr(Math.max(d, 0))} يوماً`;
+    sub = `تنتهي ${_calFmt(p.to)} — بقي ${(x => x === 1 ? 'يوم واحد' : x === 2 ? 'يومان' : _calDaysPhrase(x))(Math.max(d, 0))}`;
   } else {
     bg = 'linear-gradient(135deg,#1b5e20,#43a047)';
     icon = '✅';
@@ -5775,7 +5786,7 @@ function renderCalendar() {
         <div style="font-size:0.86rem;opacity:0.93;margin-top:4px;">
           ${_calStatus(upcoming) === 'during'
             ? `حتى ${_calFmt(upcoming.to)}`
-            : `بعد ${_calAr(_calDaysUntil(upcoming.from))} يوماً — ${_calFmt(upcoming.from)}`}
+            : `بعد ${_calDaysPhrase(_calDaysUntil(upcoming.from))} — ${_calFmt(upcoming.from)}`}
         </div>
       </div>` : '';
   }
@@ -5797,7 +5808,7 @@ function renderCalendar() {
             const badge = st === 'during'
               ? '<span style="background:#bf360c;color:white;padding:3px 9px;border-radius:12px;font-size:0.72rem;font-weight:700;">جارٍ الآن</span>'
               : st === 'before'
-                ? `<span style="background:#e3f2fd;color:#1565c0;padding:3px 9px;border-radius:12px;font-size:0.72rem;font-weight:700;">بعد ${_calAr(_calDaysUntil(it.from))} يوماً</span>`
+                ? `<span style="background:#e3f2fd;color:#1565c0;padding:3px 9px;border-radius:12px;font-size:0.72rem;font-weight:700;">بعد ${_calDaysPhrase(_calDaysUntil(it.from))}</span>`
                 : '<span style="background:#eee;color:#616161;padding:3px 9px;border-radius:12px;font-size:0.72rem;">انتهى</span>';
             const single = it.from === it.to;
             return `
@@ -6375,7 +6386,7 @@ function showLesson(unitId, lessonId) {
           <div class="term-card" onclick="toggleTerm(this)">
             <div class="term-header">
               <div class="term-toggle-icon">+</div>
-              <div class="term-ar">${t.ar}</div>
+              <div class="term-ar">${t.ar}${t.enrich ? ` <span style="background:#C8102E;color:#fff;font-size:0.68rem;padding:2px 7px;border-radius:6px;font-weight:700;margin-right:4px;">إثرائي</span>` : ''}</div>
               <div class="term-en">${t.en}</div>
             </div>
             <div class="term-body">
@@ -6823,7 +6834,7 @@ function renderTests() {
     <div class="test-card" onclick="startQuiz(${i})">
       <span class="test-type type-${t.type}">${t.typeAr}</span>
       <h4>${t.title}</h4>
-      <div class="test-info">${t.count} سؤال | ${t.time}</div>
+      <div class="test-info">${_g11Count(t.count, 'سؤال', 'سؤالان', 'أسئلة', 'سؤالاً')} | ${t.time}</div>
     </div>
   `).join('');
 }
@@ -9971,7 +9982,7 @@ function generateStudyPlanHtml(daysAvailable) {
     🎓 <strong>إرشادات لمنهج كامبريدج (الصف 11، ${_currentSemester === 'S1' ? 'فصل أوَّل' : 'فصل ثاني'}):</strong>
     <br>• الامتحان <strong>60 درجة</strong>: 20 درجة AO1 (معرفة وفهم) + 40 درجة AO2 (تطبيق وتحليل)
     <br>• خصِّص <strong>33% من وقتك</strong> للمصطلحات والمخطَّطات (AO1)، و<strong>67%</strong> للتطبيق والتحليل (AO2)
-    <br>• في كل جلسة: <strong>20 دقيقة قراءة → 30 دقيقة تطبيق → 10 دقيقة استدعاء نشط</strong>
+    <br>• في كل جلسة: <strong>20 دقيقة قراءة → 30 دقيقة تطبيق → 10 دقائق استدعاء نشط</strong>
     <br>• قاعدة Pomodoro: 25 دقيقة عمل + 5 دقائق راحة، كل 4 دورات استرح 20 دقيقة
     <br>• قبل النوم: راجع 3 مفاهيم رئيسيَّة — التثبيت يحدث أثناء النوم
   </div>`;
@@ -11468,7 +11479,7 @@ function generateQuestions() {
   sourceQuestions.forEach(q => {
     if (!levelOK(q.level)) return;
     if (!typeAllowed('original', q.level, q)) return;
-    megaPool.push({ ...q, _type: 'original', _key: 'orig:' + q.lessonId + ':' + q.q.substring(0,30) });
+    megaPool.push({ ...q, _type: 'original', _key: 'orig:' + q.lessonId + ':' + (q.q || '').replace(/^\s*\([^)]{0,140}\)\s*/, '') });
   });
 
   // 2. Diagram-based questions (limit to selected unit + selected lessons)
@@ -11811,14 +11822,14 @@ function generateFinalExam70() {
       if (!unit) return;
       unit.lessons.forEach(l => {
         (l.questions || []).forEach(q => {
-          const key = 'orig:' + l.id + ':' + (q.q || '').substring(0, 40);
+          const key = 'orig:' + l.id + ':' + (q.q || '').replace(/^\s*\([^)]{0,140}\)\s*/, '');
           if (seen.has(key)) return;
           seen.add(key);
           allQuestions.push({ ...q, lessonId: l.id, lessonTitle: l.title, unit: String(unitId) });
         });
         ((typeof extendedQuestions === 'object' && extendedQuestions[l.id]) || []).forEach(q => {
           if (q && q.beyondSyllabus) return; // الإثرائي خارج الامتحان
-          const key = 'ext:' + l.id + ':' + (q.q || '').substring(0, 40);
+          const key = 'ext:' + l.id + ':' + (q.q || '').replace(/^\s*\([^)]{0,140}\)\s*/, '');
           if (seen.has(key)) return;
           seen.add(key);
           allQuestions.push({ ...q, lessonId: l.id, lessonTitle: l.title, unit: String(unitId) });
@@ -11826,7 +11837,7 @@ function generateFinalExam70() {
       });
       if (typeof manualGameQuestions === 'object' && Array.isArray(manualGameQuestions[unitId])) {
         manualGameQuestions[unitId].forEach(q => {
-          const key = 'manual:' + unitId + ':' + (q.q || '').substring(0, 40);
+          const key = 'manual:' + unitId + ':' + (q.q || '').replace(/^\s*\([^)]{0,140}\)\s*/, '');
           if (seen.has(key)) return;
           seen.add(key);
           allQuestions.push({ ...q, _preformed: true, unit: String(unitId), lessonId: 'unit-' + unitId });
@@ -12374,7 +12385,7 @@ function buildQuizHTML() {
       <div class="quiz-header">
         <div>
           <strong style="font-size:1.15rem;">⏱️ وضع الاختبار الإلكتروني</strong>
-          <div style="font-size:0.85rem;opacity:0.85;margin-top:4px;">${quizQuestions.length} سؤال | الوحدة ${document.getElementById('genUnit').value}</div>
+          <div style="font-size:0.85rem;opacity:0.85;margin-top:4px;">${_g11Count(quizQuestions.length, 'سؤال', 'سؤالان', 'أسئلة', 'سؤالاً')} | الوحدة ${document.getElementById('genUnit').value}</div>
         </div>
         <div style="display:flex;align-items:center;gap:12px;">
           <div class="quiz-timer" id="quizTimerDisplay">⏱️ <span id="quizTimeText">--:--</span></div>
@@ -12497,7 +12508,7 @@ function submitQuiz() {
         <span style="font-size:0.9rem;font-weight:500;">${correct}/${total}</span>
       </div>
       <h2 style="margin:16px 0 8px;color:var(--text);">${emoji} ${gradeText}</h2>
-      <p style="color:var(--text-light);">أجبت على ${correct} من ${total} سؤال بشكل صحيح</p>
+      <p style="color:var(--text-light);">أجبت إجابةً صحيحة عن ${correct} من ${_g11Count(total, 'سؤال', 'سؤالين', 'أسئلة', 'سؤالاً')}</p>
       ${motivationBannerHtml(pct, total)}
       <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
         <button onclick="closeQuiz();startQuizMode();" style="background:var(--primary);color:white;border:none;padding:10px 24px;border-radius:10px;cursor:pointer;font-family:'Tajawal';font-weight:700;">🔄 اختبار جديد</button>
@@ -12603,7 +12614,7 @@ function showBloomChart() {
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
         <div>
           <h3 style="color:var(--primary-dark);margin-bottom:4px;">📊 تحليل توزيع الأسئلة وفق تصنيف بلوم</h3>
-          <p style="color:var(--text-light);font-size:0.85rem;">إجمالي الأسئلة المتاحة: ${total} سؤال | ${lessonId === 'all' ? 'جميع الدروس' : 'الدرس ' + lessonId}</p>
+          <p style="color:var(--text-light);font-size:0.85rem;">إجمالي الأسئلة المتاحة: ${_g11Count(total, 'سؤال', 'سؤالان', 'أسئلة', 'سؤالاً')} | ${lessonId === 'all' ? 'جميع الدروس' : 'الدرس ' + lessonId}</p>
         </div>
       </div>
 
@@ -14251,7 +14262,7 @@ function showLessonPopup(lessonId, fromMindMap) {
         <span style="background:#e3f2fd;color:#0d47a1;padding:4px 10px;border-radius:12px;font-size:0.78rem;">📄 ${lesson.pages || '—'}</span>
         <span style="background:#fff3e0;color:#bf360c;padding:4px 10px;border-radius:12px;font-size:0.78rem;">⏱ ${lesson.sessions || '—'}</span>
         <span style="background:#f3e5f5;color:#6a1b9a;padding:4px 10px;border-radius:12px;font-size:0.78rem;">🎯 ${objCount} مخرج</span>
-        <span style="background:#e8f5e9;color:#1b5e20;padding:4px 10px;border-radius:12px;font-size:0.78rem;">📚 ${termCount} مصطلح</span>
+        <span style="background:#e8f5e9;color:#1b5e20;padding:4px 10px;border-radius:12px;font-size:0.78rem;">📚 ${_g11Count(termCount, 'مصطلح', 'مصطلحان', 'مصطلحات', 'مصطلحاً')}</span>
       </div>
       ${summary ? `<div style="font-size:0.9rem;line-height:1.75;color:#263238;margin-bottom:14px;">${summary}</div>` : ''}
       <div style="background:#fff8e1;border-right:3px solid #ff9800;padding:8px 12px;border-radius:6px;font-size:0.82rem;color:#5d4037;">📍 ${unit ? unit.name : ''}</div>
@@ -15279,7 +15290,7 @@ function generateAssessmentStrategy(lesson, objectives) {
 
   return `
     <div style="background:#f5f5f5;border-radius:10px;padding:10px;margin-bottom:8px;font-size:0.78rem;">
-      <strong>توزيع الأهداف في هذا الدرس:</strong> ${objectives.length} هدف | ${totalCrit} معيار نجاح |
+      <strong>توزيع الأهداف في هذا الدرس:</strong> ${_g11Count(objectives.length, 'هدف', 'هدفان', 'أهداف', 'هدفاً')} | ${_g11Count(totalCrit, 'معيار نجاح', 'معيارا نجاح', 'معايير نجاح', 'معيارَ نجاح')} |
       <span style="color:#bf360c;font-weight:700;">AO1: ${ao1Criteria} (${ao1Pct}%)</span> —
       <span style="color:#c62828;font-weight:700;">AO2: ${ao2Criteria} (${ao2Pct}%)</span>
     </div>
@@ -15366,7 +15377,7 @@ function generateTeachingStrategies(lesson, objectives, tgEntry) {
     strategies.push({
       name: 'خرائط المفاهيم',
       icon: '🗺️',
-      reason: `ربط ${terms.length} مصطلحاً في شبكة علاقات`,
+      reason: `ربط ${_g11Count(terms.length, 'مصطلح', 'مصطلحين', 'مصطلحات', 'مصطلحاً')} في شبكة علاقات`,
       color: '#f3e5f5', text: '#6a1b9a',
       content: `
         ${termsBlock}
@@ -21210,8 +21221,8 @@ function _markDailyComplete(correctCount) {
       <h3 style="color:#bf360c;margin:0 0 6px;font-size:1.05rem;">أحسنت! أكملتَ تحدِّي اليوم</h3>
       <div style="font-size:1.2rem;color:#1b5e20;font-weight:700;margin:10px 0;">${correctCount}/5 إجابات صحيحة</div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:0.85rem;">
-        <div style="background:white;padding:8px 12px;border-radius:8px;border-right:3px solid #f9a825;">🔥 السلسلة: <strong style="color:#bf360c;">${d.streak || 0}</strong> يوم</div>
-        <div style="background:white;padding:8px 12px;border-radius:8px;border-right:3px solid #1976d2;">🏆 الأطول: <strong style="color:#1565c0;">${d.longest || 0}</strong> يوم</div>
+        <div style="background:white;padding:8px 12px;border-radius:8px;border-right:3px solid #f9a825;">🔥 السلسلة: <strong style="color:#bf360c;">${_g11Count(d.streak || 0, 'يوم', 'يومان', 'أيام', 'يوماً')}</strong></div>
+        <div style="background:white;padding:8px 12px;border-radius:8px;border-right:3px solid #1976d2;">🏆 الأطول: <strong style="color:#1565c0;">${_g11Count(d.longest || 0, 'يوم', 'يومان', 'أيام', 'يوماً')}</strong></div>
       </div>
       <div style="margin-top:10px;font-size:0.82rem;color:#5d4037;">${alreadyToday ? 'كنتَ قد أكملته بالفعل اليوم — السلسلة محفوظة.' : 'عُد غداً للحفاظ على سلسلتك!'}</div>
     `;
@@ -21308,7 +21319,7 @@ function kbRenderDailyChallenge() {
   html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
     <h3 style="margin:0;color:#bf360c;font-size:1.1rem;">🎯 تحدِّي اليوم</h3>
     <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.76rem;">
-      <span style="background:#fff3e0;color:#bf360c;padding:5px 10px;border-radius:8px;font-weight:700;">🔥 ${d.streak || 0} يوم</span>
+      <span style="background:#fff3e0;color:#bf360c;padding:5px 10px;border-radius:8px;font-weight:700;">🔥 ${_g11Count(d.streak || 0, 'يوم', 'يومان', 'أيام', 'يوماً')}</span>
       <span style="background:#e3f2fd;color:#1565c0;padding:5px 10px;border-radius:8px;font-weight:700;">🏆 الأطول: ${d.longest || 0}</span>
     </div>
   </div>`;
@@ -21385,10 +21396,10 @@ function _updateStreakBadge() {
   if (valEl) valEl.textContent = streak;
   if (d.lastCompletion === today) {
     badge.style.background = 'linear-gradient(135deg,#d84315,#f4511e)';
-    badge.title = `سلسلة ${streak} يوم — أكملتَ تحدِّي اليوم ✅`;
+    badge.title = `سلسلة ${_g11Count(streak, 'يوم', 'يومين', 'أيام', 'يوماً')} — أكملتَ تحدِّي اليوم ✅`;
   } else {
     badge.style.background = 'linear-gradient(135deg,#ff8f00,#ffa726)';
-    badge.title = `سلسلة ${streak} يوم — أكمِل تحدِّي اليوم لتحافظ عليها`;
+    badge.title = `سلسلة ${_g11Count(streak, 'يوم', 'يومين', 'أيام', 'يوماً')} — أكمِل تحدِّي اليوم لتحافظ عليها`;
   }
 }
 
@@ -21409,7 +21420,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const ANALYTICS_URL = 'https://script.google.com/macros/s/AKfycbw8MrUi7FbxXj2bO_MiHOkHJ8e6o3h39LxhdlUsOnTqagB25eeNZVEywPsa88Pl842MbA/exec';
 
   // Setup-not-done helper for #stats
-  if (!ANALYTICS_URL) {
+  if (!ANALYTICS_URL || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) { // G11: لا إحصاءات من الجهاز المحلِّي
+    if (ANALYTICS_URL) return;
     if (location.hash === '#stats') {
       window.addEventListener('DOMContentLoaded', () => {
         document.body.innerHTML = '<div style="max-width:640px;margin:60px auto;padding:30px;font-family:Tajawal,sans-serif;text-align:center;direction:rtl;background:#fff3e0;border:2px solid #ffa726;border-radius:14px;"><h2 style="color:#bf360c;">📊 لوحة الإحصائيات</h2><p style="color:#bf360c;font-size:1rem;">لم يتم إعداد رابط Apps Script بعد. افتح index.html في محرر نصوص وضع الرابط في المتغير <code>ANALYTICS_URL</code>.</p></div>';
@@ -21428,7 +21440,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function send(event, tab) {
     const body = JSON.stringify({
       event: event,
-      tab: tab || '',
+      tab: tab ? 'g11-' + tab : '', grade: '11', // G11: يُميِّز صفَّ المنصَّة في جدول الإحصاءات المشترك
       deviceId: did,
       userAgent: (navigator.userAgent || '').slice(0, 200)
     });
