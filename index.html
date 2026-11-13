@@ -3517,7 +3517,7 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
       });
     })();
     </script>
-    <span id="appVersionTag" dir="ltr" title="تاريخ الإصدار · رقم النشر (يطابق CACHE_VERSION في sw.js)" style="background:#eceff1;color:#37474f;padding:3px 9px;border-radius:6px;font-size:0.68rem;font-weight:600;">v2026.11.11 · 21</span>
+    <span id="appVersionTag" dir="ltr" title="تاريخ الإصدار · رقم النشر (يطابق CACHE_VERSION في sw.js)" style="background:#eceff1;color:#37474f;padding:3px 9px;border-radius:6px;font-size:0.68rem;font-weight:600;">v2026.11.13 · 22</span>
     <span id="streakBadge" title="" style="display:none;background:linear-gradient(135deg,#d84315,#f4511e);color:white;padding:3px 9px;border-radius:6px;font-size:0.7rem;font-weight:700;align-items:center;gap:5px;cursor:pointer;box-shadow:0 2px 6px rgba(216,67,21,0.3);" onclick="document.querySelector('.nav-tab[data-tab=&quot;assistant&quot;]').click(); setTimeout(() => kbAskChip('تحدِّي اليوم'), 200);">
       <span style="font-size:0.85rem;line-height:1;">🔥</span>
       <span class="streak-value">0</span>
@@ -10820,9 +10820,7 @@ function kbClearChat() {
 // TAB 7: QUESTION GENERATOR (Smart Generation)
 // ============================================================
 
-// Extended question bank per lesson
 const extendedQuestions = (window.G11_DATA && window.G11_DATA.extendedQuestions) || {}; // G11: يُحمَّل من data/
-
 // Add extended questions to knowledge base (now that extendedQuestions is defined)
 curriculumData.units.forEach(u => {
   u.lessons.forEach(l => {
@@ -10834,32 +10832,16 @@ curriculumData.units.forEach(u => {
     }
   });
 });
-
-// ── Essay-style AO2 question bank (60 Qs across units 6-9) — user-supplied 2026-04-26 ──
-// Bloom-tagged + curriculum-objective-tagged. Maps each question to the lesson that owns the objective.
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
-
-// ============================================================
-// FIGURE-BASED ESSAY BANK — 17 questions across units 6-9
-// مصدر: بنك أسئلة الأشكال والرسوم البيانية على نمط الاختبارات الوزارية (2026)
-// كل سؤال: شكل/رسم + 3-4 فروع + نموذج إجابة + توزيع AO1/AO2
-// 8 أسئلة مربوطة بـ SVG من unitDiagrams (diagramId)، 9 بدون شكل (placeholder)
-// ============================================================
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
-
-
-// ============================================================
-// HARD QUESTIONS BANK — 120 سؤالاً عالي الصعوبة (إعداد المعلِّم)
-// تُدمج تلقائياً في extendedQuestions و knowledgeBase عند تحميل الصفحة
-// ============================================================
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
-
-// ============================================================
-// CURATED BANK 2026-05-17 — 81 سؤالاً مقاليّاً AO2/مرتفع الصعوبة
-// إعداد المعلِّم محمد الحضري — تغطية كاملة للمخرجات (٦٢/٦٢)
-// تُدمج تلقائياً في extendedQuestions و knowledgeBase عند تحميل الصفحة
-// ============================================================
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
+// إن لم تُحمَّل بيانات الحادي عشر (data/*.js) تُعرض رسالة بدل صفحة فارغة صامتة.
+if (!window.G11_DATA || !window.G11_DATA.extendedQuestions) {
+  document.addEventListener('DOMContentLoaded', function () {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'alert');
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#C8102E;color:#fff;padding:10px 16px;text-align:center;font-size:16px;direction:rtl';
+    d.innerHTML = 'تعذَّر تحميل بيانات المنصَّة. <button onclick="location.reload()" style="margin-inline-start:12px;padding:4px 14px;border:0;border-radius:6px;background:#fff;color:#C8102E;font-weight:bold;cursor:pointer">أعد تحميل الصفحة</button>';
+    document.body.appendChild(d);
+  });
+}
 
 // ============================================================
 // ============================================================
@@ -10890,40 +10872,7 @@ curriculumData.units.forEach(u => {
 
 
 
-// ============================================================
-// EXAM-STYLE DIAGRAM QUESTIONS — 20 سؤالاً برسومات وأشكال (نمط الاختبارات)
-// كلٌّ منها يحوي صورة + 4 أسئلة فرعيَّة + إجابات نموذجيَّة
-// ============================================================
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
-
-// ============================================================
-// FIGURE QUESTIONS S1 — ١٠ أسئلة أشكال بنمط الاختبارات النهائية (الفصل الأوَّل)
-// الشكل مصدر الإجابة: يُسمّى ما يعرفه الطالب، ويُرمَز بحرف لما يُسأل عنه (س، ص، ع، ل، م).
-// كلُّ سؤال مربوط بمخرج (objNum) من curriculumDataS1، والصياغة بلغة كتاب الطالب.
-// الرسوم: bank_assets_s1/figx01…figx10.png — مهارة figure-exam-questions (2026-09-24)
-// ============================================================
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
-
-// ============================================================
-// FIGURE QUESTIONS S1 (AO2 منخفض الصعوبة) — ٢١ سؤالاً قصيراً على أشكال وجداول
-// مؤشِّرات الوثيقة للمستوى المنخفض في AO2: استخراج معلومة مباشرة من جدول أو شكل،
-// وتحويل معلومة من شكل إلى آخر، واستعمال قاعدة في موقف مألوف بمعطيات واضحة.
-// البيانات من جداول كتاب الطالب وأشكاله (ص٢٥، ٨٨، ١٢٩، ١٣٤، ١٤٤، ١٧٩–١٨١، ٢١٦)
-// الرسوم: bank_assets_s1/figl01…figl21.svg
-// ============================================================
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
-
-// ============================================================
-// بنك MCQ من المعلِّم (biology-12-mcq-bank.docx، 2026-09-26) — 63 سؤالاً داخل كتاب الفصل الأوَّل
-// المصطلحات موحَّدة مع كتاب الطالب؛ _mcqBank210 = رقم السؤال في الملف الأصلي.
-// بطلب المعلِّم: حُذف 37 سؤالاً كان يحجبها فلتر الأطوال، ووُزنت أطوال الخيارات، وخُلط ترتيبها
-// (الخيارات الرقميَّة بقيت تصاعديَّة). لم يُستورد: خارج الكتاب (100)، وما فيه خطأ (8)، وسؤالا ABA (الهدف 4-15).
-// ============================================================
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
-
-// G11: كتلة PAST_EXAM_S1 حُذفت (محتوى الحادي عشر)
-
-// G11: كتلة BOOK_Q_S1 حُذفت (محتوى الحادي عشر)
+// كتل DIAG_BANK وFIGQ_S1 وFIGL_S1 وMCQ_BANK_210 وPAST_EXAM_S1 وBOOK_Q_S1 نُقلت إلى questions.js (2026-11-13).
 
 function updateGenLessons() {
   const unitId = document.getElementById('genUnit').value;
@@ -11039,10 +10988,7 @@ const questionTemplates = {
   ]
 };
 
-// ── 160 essay questions (open-ended, AO2) — user-supplied 2026-05-03 ──
-// Pushed into extendedQuestions[lessonId] so the question generator
-// includes them under nمط 'مقالي' / 'متنوع' / 'إجابة قصيرة'.
-// G11: كتلة دمج أسئلة الحادي عشر حُذفت
+// مقالي مايو 2026 (essayMay2026) نُقل إلى questions.js (2026-11-13).
 
 // Diagram-based questions with embedded SVG figures
 const diagramQuestions = (window.G11_DATA && window.G11_DATA.diagramQuestions) || {}; // G11: يُحمَّل من data/
