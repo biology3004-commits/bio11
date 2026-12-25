@@ -3410,6 +3410,22 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
   .fs-ctl button { height: 44px; min-width: 44px; }
   #finalExamsOverlay #feToolbar button, #finalExamsOverlay #feNav button { min-width: 44px !important; }
 }
+/* G11 — الهاتف: ترويسة من نحو ربع الشاشة بدل أكثر من ثلثها، وأزرار عائمة لا تغطِّي النصَّ (v23) */
+@media (max-width: 600px) {
+  .header .header-top { padding: 3px 12px; }
+  .header .logo-icon { display: none; }
+  .header .school-logo-img { width: 36px; height: 36px; }
+  .header .logo-section, .header .logo-text { min-width: 0; }
+  .header .logo-text h1 { font-size: 0.95rem; line-height: 1.35; }
+  .header .logo-text span { display: block; font-size: 0.7rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* زرُّ الفصل بلا فائدة ما دام الفصل الثاني مخفيّاً (اسم الفصل ظاهر تحت العنوان)؛ يعود تلقائيّاً متى فُعِّل */
+  .header .sem-switcher:has(#semBtnS2[style*="display:none"]) #semBtnS1,
+  .header .sem-switcher:has(#semBtnS2[style*="display: none"]) #semBtnS1 { display: none; }
+  .header .sem-switcher { padding: 3px 8px; }
+  .header .sem-switcher button { min-height: 38px; height: 38px; line-height: 1.2; }
+  .header .nav-tabs { padding: 2px 6px; }
+  .header .nav-tabs > .nav-tab, .header .nav-more-btn { min-height: 44px; padding-top: 5px; padding-bottom: 5px; line-height: 1.4; }
+}
 </style>
 </head>
 <body>
@@ -3517,7 +3533,7 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
       });
     })();
     </script>
-    <span id="appVersionTag" dir="ltr" title="تاريخ الإصدار · رقم النشر (يطابق CACHE_VERSION في sw.js)" style="background:#eceff1;color:#37474f;padding:3px 9px;border-radius:6px;font-size:0.68rem;font-weight:600;">v2026.11.13 · 22</span>
+    <span id="appVersionTag" dir="ltr" title="تاريخ الإصدار · رقم النشر (يطابق CACHE_VERSION في sw.js)" style="background:#eceff1;color:#37474f;padding:3px 9px;border-radius:6px;font-size:0.68rem;font-weight:600;">v2026.12.25 · 23</span>
     <span id="streakBadge" title="" style="display:none;background:linear-gradient(135deg,#d84315,#f4511e);color:white;padding:3px 9px;border-radius:6px;font-size:0.7rem;font-weight:700;align-items:center;gap:5px;cursor:pointer;box-shadow:0 2px 6px rgba(216,67,21,0.3);" onclick="document.querySelector('.nav-tab[data-tab=&quot;assistant&quot;]').click(); setTimeout(() => kbAskChip('تحدِّي اليوم'), 200);">
       <span style="font-size:0.85rem;line-height:1;">🔥</span>
       <span class="streak-value">0</span>
@@ -3629,11 +3645,11 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
 
   // ── عدَّاد فتح التبويبات (مجهول تماماً: رقم لكل تبويب، بلا هويَّة ولا كوكيز) ──
   // يزيد عدَّاد التبويب مرَّة واحدة لكل جلسة عند أوَّل فتح له. لا يعمل في الفحص المحلِّي.
-  // القراءة: https://abacus.jasoncameron.dev/get/bio12-dhofar-platform/tab-<اسم التبويب>
+  // القراءة: https://abacus.jasoncameron.dev/get/bio11-dhofar-platform/tab-<اسم التبويب>
   (function() {
     const isLocal = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname) || location.protocol === 'file:';
     if (isLocal) return;
-    const NS = 'bio12-dhofar-platform';
+    const NS = 'bio11-dhofar-platform'; // G11: مفصول عن عدَّاد الثاني عشر
     const seen = (() => { try { return JSON.parse(sessionStorage.getItem('bio_tab_hits') || '{}'); } catch(_) { return {}; } })();
     function hit(tab) {
       if (!tab || !/^[a-z0-9-]{2,30}$/.test(tab) || seen[tab]) return;
@@ -3665,6 +3681,9 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
         ticking = false;
         return;
       }
+      // G11: زرُّ الرجوع العائم على الهاتف يختفي أثناء القراءة ويعود عند التمرير للأعلى
+      if (current <= HIDE_AFTER || current < lastScroll - UP_TOLERANCE) document.body.classList.remove('fab-tuck');
+      else if (current > lastScroll) document.body.classList.add('fab-tuck');
       if (current <= HIDE_AFTER) {
         header.classList.remove('header--hidden');
       } else if (current > lastScroll) {
@@ -3834,7 +3853,7 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
             <option value="all">جميع المستويات (AO1+AO2+AO3)</option>
             <option value="AO1">AO1 — معرفة وفهم</option>
             <option value="AO2">AO2 — تطبيق وتحليل</option>
-            <option value="AO3">AO3 — تقييم ومحاكمة</option>
+            <option value="AO3">AO3 — الاستقصاء العلمي والمهارات العمليَّة</option>
           </select>
         </div>
         <div>
@@ -3855,6 +3874,7 @@ body :not(.header *)[style*="font-size:0.74rem"] { font-size: 0.78rem !important
       </div>
       <div style="font-size:0.72rem;color:#666;margin-top:8px;line-height:1.5;">
         💡 الفلاتر المتقدِّمة تُطبَّق على الأسئلة المُصنَّفة فقط. إذا لم تظهر نتائج، اختر "جميع المستويات/الصعوبات".
+        <br>🔬 أسئلة <strong>AO3</strong> قصيرة وطويلة فقط (لا اختيار من متعدِّد)، ومرتبطة بالدروس التي لها استقصاء عملي؛ فاختر معها «جميع الدروس».
       </div>
     </details>
     <!-- Action buttons row -->
@@ -21528,6 +21548,14 @@ window.addEventListener('DOMContentLoaded', () => {
   /* في RTL، الـ inset-inline-start = الجهة اليمنى للشاشة، فالسحب يأتي من اليمين لليسار = رجوع */
   html[dir="rtl"] .swipe-back-hint { transform: translateY(-50%) translateX(100%); }
   .swipe-back-hint.show { opacity: 1; }
+  @media (max-width: 600px) {
+  /* زرُّ التقييم: في آخر الصفحة بدل أن يطفو فوق المحتوى */
+  .rating-fab { position: static; width: max-content; margin: 18px auto 6px; opacity: 1; }
+  .rating-fab .rating-fab-text { display: inline; }
+  /* زرُّ الرجوع: يختفي عند القراءة (التمرير للأسفل) ويعود عند التمرير للأعلى */
+  .back-fab { transition: transform .2s ease, opacity .2s ease; }
+  body.fab-tuck .back-fab { transform: translateY(90px); opacity: 0; pointer-events: none; }
+}
 </style>
 
 <!-- تكبير شكل السؤال بنقرة: جداول الكتاب المصوَّرة لا تُقرأ بعرض البطاقة على الهاتف -->
